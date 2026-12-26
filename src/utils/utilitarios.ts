@@ -73,3 +73,5 @@ export function formatMeta(format?: string | null) {
   }
 }
 
+export const SUPPORTED = ['youtube.com', 'youtu.be', 'twitch.tv', 'kick.com', 'zoom.us'];
+

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, ApiError } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import type { AnalyzeResponse, Job, JobListItem } from '../types';
-import { FORMAT_SIZE_KEY, HOW_LONG_CLIP_IS, PLAN_CONFIG } from '../utils/utilitarios';
+import { FORMAT_SIZE_KEY, HOW_LONG_CLIP_IS, PLAN_CONFIG, SUPPORTED } from '../utils/utilitarios';
 import type { ClipSize } from '../utils/utilitarios';
 import dollarIcon from '../assets/images/dollar.png'
 
@@ -32,6 +32,15 @@ export function useShortsGenerator() {
 
   // Opções de tamanho do clip dependem do formato selecionado (9:16 → formatC, 1:1 → formatQ, 16:9 → formatV)
   const availableSizes = HOW_LONG_CLIP_IS[FORMAT_SIZE_KEY[selectedFormat]] ?? [];
+
+  function isSupportedUrl(value: string): boolean {
+    try {
+      const host = new URL(value).hostname.toLowerCase();
+      return SUPPORTED.some((d) => host === d || host.endsWith(`.${d}`));
+    } catch {
+      return false;
+    }
+  }
 
   // Sempre que o formato mudar, seleciona a primeira opção de tamanho do novo grupo
   useEffect(() => {
@@ -97,7 +106,7 @@ export function useShortsGenerator() {
 
         // ERRO
         if (data.status === 'error') {
-          console.log("STATUS QUE ESTA CHEGANDO POS INICIO DO PROCESSAMENTO DO VIDEO!",data.status)
+          console.log("STATUS QUE ESTA CHEGANDO POS INICIO DO PROCESSAMENTO DO VIDEO!", data.status)
           console.error(
             '[POLLING] ❌ Processamento terminou com erro:',
             data.message
@@ -150,11 +159,11 @@ export function useShortsGenerator() {
     const trimmed = url.trim();
 
     if (!trimmed) {
-      return setError('Por favor, insira um link do YouTube.');
+      return setError('Por favor, insira um link.');
     }
 
-    if (!trimmed.includes('youtube.com') && !trimmed.includes('youtu.be')) {
-      return setError('Link inválido. Insira um URL do YouTube.');
+    if (!isSupportedUrl(trimmed)) {
+      return setError('Link inválido. Use YouTube, Twitch, Kick ou Zoom.');
     }
 
     setLoading(true);
@@ -338,66 +347,66 @@ export function useShortsGenerator() {
     }
   }, [job, isConfirmed, startPolling]);
 
- // ============================================================
-// 1️⃣.5 ENVIAR VÍDEO (UPLOAD)
-// ============================================================
+  // ============================================================
+  // 1️⃣.5 ENVIAR VÍDEO (UPLOAD)
+  // ============================================================
 
-const uploadVideo = useCallback(
-  async (file: File) => {
-    setError(null);
-    setLoading(true);
-    setJob(null);
-    setSelectedMode(null);
-    setIsConfirmed(false);
+  const uploadVideo = useCallback(
+    async (file: File) => {
+      setError(null);
+      setLoading(true);
+      setJob(null);
+      setSelectedMode(null);
+      setIsConfirmed(false);
 
-    clearPolling();
+      clearPolling();
 
-    const formData = new FormData();
-    formData.append('file', file);
+      const formData = new FormData();
+      formData.append('file', file);
 
-    try {
-      const data = await api.post<AnalyzeResponse>('/jobs/analyze-upload', formData);
+      try {
+        const data = await api.post<AnalyzeResponse>('/jobs/analyze-upload', formData);
 
-      if (typeof data.credits_balance === 'number') {
-        setCreditsBalance(data.credits_balance);
+        if (typeof data.credits_balance === 'number') {
+          setCreditsBalance(data.credits_balance);
+        }
+
+        setSelectedQuality(data.video_quality);
+        setSelectedFormat('9:16');
+
+        setJob({
+          id: data.job_id,
+          status: 'analyzing',
+          progress: 10,
+          message: data.message || 'Vídeo enviado. Configure as opções.',
+          shorts: [],
+          created_at: Date.now(),
+          expires_at: 0,
+          video_title: data.video_title,
+          video_description: data.video_description ?? '',
+          video_duration: data.video_duration,
+          thumbnail: data.thumbnail,
+          video_quality: data.video_quality,
+          quality_locked: data.quality_locked,
+          video_format: '16:9',
+          video_downloaded: true,
+          output_format: null,
+          processing_mode: null,
+        });
+
+        setShowProcessingPanel(true);
+      } catch (err) {
+        if (err instanceof ApiError && err.status === 402) {
+          setError(`${dollarIcon} ${err.message}`);
+        } else {
+          setError(err instanceof Error ? err.message : 'Erro ao enviar vídeo.');
+        }
+      } finally {
+        setLoading(false);
       }
-
-      setSelectedQuality(data.video_quality);
-      setSelectedFormat('9:16');
-
-      setJob({
-        id: data.job_id,
-        status: 'analyzing',
-        progress: 10,
-        message: data.message || 'Vídeo enviado. Configure as opções.',
-        shorts: [],
-        created_at: Date.now(),
-        expires_at: 0,
-        video_title: data.video_title,
-        video_description: data.video_description ?? '',
-        video_duration: data.video_duration,
-        thumbnail: data.thumbnail,
-        video_quality: data.video_quality,
-        quality_locked: data.quality_locked,
-        video_format: '16:9',
-        video_downloaded: true,
-        output_format: null,
-        processing_mode: null,
-      });
-
-      setShowProcessingPanel(true);
-    } catch (err) {
-      if (err instanceof ApiError && err.status === 402) {
-        setError(`${dollarIcon} ${err.message}`);
-      } else {
-        setError(err instanceof Error ? err.message : 'Erro ao enviar vídeo.');
-      }
-    } finally {
-      setLoading(false);
-    }
-  },
-  [clearPolling, setCreditsBalance]
-);
+    },
+    [clearPolling, setCreditsBalance]
+  );
 
 
   // ============================================================
