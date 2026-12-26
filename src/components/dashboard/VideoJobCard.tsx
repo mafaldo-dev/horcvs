@@ -3,9 +3,16 @@ import { MoreVertical, Clock, Film } from 'lucide-react';
 import type { VideoJobCardProps } from '../../types';
 import VideoOptionsMenu from './VideoOptionsMenu';
 
-function formatDateTime(iso?: string): string {
-  if (!iso) return '—';
-  const d = new Date(iso);
+function formatDateTime(value?: string | number): string {
+  if (!value) return '—';
+
+  const n = Number(value);
+  const d = Number.isNaN(n)
+    ? new Date(value)        // string ISO
+    : new Date(n * 1000);    // timestamp em segundos
+
+  if (Number.isNaN(d.getTime())) return '—';
+
   return d.toLocaleString('pt-BR', {
     day: '2-digit',
     month: '2-digit',

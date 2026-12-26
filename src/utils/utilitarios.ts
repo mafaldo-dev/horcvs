@@ -72,3 +72,4 @@ export function formatMeta(format?: string | null) {
       return { aspect: 'aspect-[9/16]', label: 'SHORT' };
   }
 }
+

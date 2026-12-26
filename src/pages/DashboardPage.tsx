@@ -23,6 +23,29 @@ import StartYourJourneyHere from '../components/dashboard/StartHere';
 import { ALL_QUALITIES } from '../utils/utilitarios';
 import { useAuth } from '../context/AuthContext';
 
+export function JobTimer({ running }: { running: boolean }) {
+  const [ms, setMs] = useState(0);
+
+  useEffect(() => {
+    if (!running) return;
+
+    const start = Date.now();
+    setMs(0);
+    const id = setInterval(() => setMs(Date.now() - start), 100);
+
+    return () => {
+      clearInterval(id);
+      setMs(Date.now() - start); // grava o tempo exato da parada
+    };
+  }, [running]);
+
+  const min = String(Math.floor(ms / 60000)).padStart(2, "0");
+  const sec = ((ms % 60000) / 1000).toFixed(1).padStart(4, "0");
+
+  return <span className="text-xs tabular-nums">{min}:{sec}</span>;
+}
+
+
 
 export default function DashboardPage() {
   const {
@@ -60,6 +83,8 @@ export default function DashboardPage() {
   const [selectedShort, setSelectedShort] = useState<Short | null>(null);
   const [loadingJob, setLoadingJob] = useState(false);
 
+  const [timerStarted, setTimerStarted] = useState(false);
+
   const [showFormatDropdown, setShowFormatDropdown] = useState(false);
   const [showQualityDropdown, setShowQualityDropdown] = useState(false);
   const [showSizeDropdown, setShowSizeDropdown] = useState(false);
@@ -95,6 +120,7 @@ export default function DashboardPage() {
   // ============================================================
   // PLATFORM PLACEHOLDER
   // ============================================================
+
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -250,8 +276,8 @@ export default function DashboardPage() {
                   type="button"
                   onClick={() => setInputMode('url')}
                   className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${inputMode === 'url'
-                      ? 'bg-ice text-black'
-                      : 'text-ice-dim hover:text-ice hover:bg-background'
+                    ? 'bg-ice text-black'
+                    : 'text-ice-dim hover:text-ice hover:bg-background'
                     }`}
                 >
 
@@ -274,8 +300,8 @@ export default function DashboardPage() {
                     }
                   }}
                   className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${inputMode === 'file'
-                      ? 'bg-ice text-black'
-                      : 'text-ice-dim hover:text-ice hover:bg-background'
+                    ? 'bg-ice text-black'
+                    : 'text-ice-dim hover:text-ice hover:bg-background'
                     }`}
                 >
 
@@ -795,8 +821,8 @@ export default function DashboardPage() {
                           onClick={() => setQuality(quality)}
                           disabled={isLocked}
                           className={`w-full px-3 py-1 mt-1 text-left font-bold text-xs transition-all ${isLocked
-                              ? 'text-ice-dim/30 cursor-not-allowed'
-                              : 'text-ice hover:bg-background'
+                            ? 'text-ice-dim/30 cursor-not-allowed'
+                            : 'text-ice hover:bg-background'
                             }`}
                         >
 
@@ -828,8 +854,8 @@ export default function DashboardPage() {
                   }
                   disabled={!SIZE_SELECTION_ENABLED}
                   className={`px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer transition-all ${SIZE_SELECTION_ENABLED
-                      ? 'bg-background text-ice hover:bg-background/80'
-                      : 'bg-background/50 text-ice-dim/50 cursor-not-allowed'
+                    ? 'bg-background text-ice hover:bg-background/80'
+                    : 'bg-background/50 text-ice-dim/50 cursor-not-allowed'
                     }`}
                 >
 
@@ -910,8 +936,8 @@ export default function DashboardPage() {
                   isProcessing
                 }
                 className={`px-4 py-1.5 rounded-lg text-xs transition-all cursor-pointer flex items-center gap-1.5 ${selectedMode === 'manual'
-                    ? 'bg-white text-black'
-                    : 'bg-black/40 text-ice-dim hover:bg-black/60'
+                  ? 'bg-white text-black'
+                  : 'bg-black/40 text-ice-dim hover:bg-black/60'
                   } disabled:opacity-50 disabled:cursor-not-allowed`}
               >
 
@@ -932,8 +958,8 @@ export default function DashboardPage() {
                   isProcessing
                 }
                 className={`px-4 py-1.5 rounded-lg text-xs transition-all cursor-pointer flex items-center gap-1.5 ${selectedMode === 'ai'
-                    ? 'bg-white text-black'
-                    : 'bg-black/40 text-ice-dim hover:bg-black/60'
+                  ? 'bg-white text-black'
+                  : 'bg-black/40 text-ice-dim hover:bg-black/60'
                   } disabled:opacity-50 disabled:cursor-not-allowed`}
               >
 
@@ -980,7 +1006,10 @@ export default function DashboardPage() {
               ) : (
 
                 <button
-                  onClick={generate}
+                  onClick={() => {
+                    setTimerStarted(true);
+                    generate();
+                  }}
                   disabled={
                     isProcessing ||
                     job.status === 'downloading' ||
@@ -1036,17 +1065,14 @@ export default function DashboardPage() {
 
                   <div className="flex items-center gap-3">
 
-                    <div className="flex-1 h-1.5 bg-background rounded-full overflow-hidden">
-
-                      <div
-                        className="h-full bg-accent transition-all duration-500 rounded-full"
-                        style={{
-                          width: `${job.progress}%`
-                        }}
-                      />
-
+                    <div className="flex flex-1 items-center gap-2">
+                      <div className="flex-1 h-1.5 bg-background rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-accent transition-all duration-500 rounded-full"
+                          style={{ width: `${job.progress}%` }}
+                        />
+                      </div>
                     </div>
-
 
                     <span className="text-xs text-ice-dim font-mono">
                       {job.progress}%
@@ -1062,12 +1088,14 @@ export default function DashboardPage() {
                 </div>
 
               )}
-
           </div>
 
         </div>
 
       )}
+       {timerStarted && (
+                        <JobTimer running={job!.status !== 'ready' && job!.status !== 'error'} />
+                      )}
 
 
       {/* ============================================================
@@ -1137,7 +1165,6 @@ export default function DashboardPage() {
                 job={job}
                 onClick={() => {
                   handleOpenJobWrapper(job.id)
-                  console.log(job.id)
                 }}
                 onDelete={handleJobProcessed}
               />
