@@ -724,7 +724,7 @@ export default function DashboardPage() {
                 RODAPÉ
             ======================================================== */}
 
-            <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-border mt-auto">
+            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border mt-auto">
 
               {/* FORMATO */}
 
@@ -1063,28 +1063,33 @@ export default function DashboardPage() {
 
                 <div className="pt-2">
 
-                  <div className="flex items-center gap-3">
+                  {(timerStarted ||
+                    (job.progress > 0 && job.status !== 'ready' && job.status !== 'error')) && (
+                      <div className="pt-2">
+                        <div className="flex items-center gap-3">
+                          <div className="flex-1 h-1.5 bg-background rounded-full overflow-hidden">
+                            <div
+                              className="h-full bg-accent transition-all duration-500 rounded-full"
+                              style={{ width: `${job.progress}%` }}
+                            />
+                          </div>
 
-                    <div className="flex flex-1 items-center gap-2">
-                      <div className="flex-1 h-1.5 bg-background rounded-full overflow-hidden">
-                        <div
-                          className="h-full bg-accent transition-all duration-500 rounded-full"
-                          style={{ width: `${job.progress}%` }}
-                        />
+                          <span className="text-xs text-ice-dim font-mono">
+                            {job.progress}%
+                          </span>
+
+                          {timerStarted && (
+                            <JobTimer running={job.status !== 'ready' && job.status !== 'error'} />
+                          )}
+                        </div>
+
+                        {job.status !== 'ready' && job.status !== 'error' && (
+                          <p className="text-xs text-ice-dim mt-1 truncate">
+                            {job.message || 'Processando...'}
+                          </p>
+                        )}
                       </div>
-                    </div>
-
-                    <span className="text-xs text-ice-dim font-mono">
-                      {job.progress}%
-                    </span>
-
-                  </div>
-
-
-                  <p className="text-xs text-ice-dim mt-1 truncate">
-                    {job.message || 'Processando...'}
-                  </p>
-
+                    )}
                 </div>
 
               )}
@@ -1093,11 +1098,6 @@ export default function DashboardPage() {
         </div>
 
       )}
-       {timerStarted && (
-                        <JobTimer running={job!.status !== 'ready' && job!.status !== 'error'} />
-                      )}
-
-
       {/* ============================================================
           MODAL DE SHORTS GRID
       ============================================================ */}

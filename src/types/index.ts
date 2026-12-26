@@ -39,7 +39,7 @@ export interface Short {
 
 export interface Job {
   id: string;
-  status: "queued" | "analyzing" | "ready" | "downloading" | "processing" | "done" | "completed" | "transcribing" | "error";
+  status: "queued" | "analyzing" | "ready" | "downloading" | "processing" | "done" | "completed" | "transcribing" | "error" | any
   progress: number;
   message: string;
   url?: string;
