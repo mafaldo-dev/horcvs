@@ -69,10 +69,10 @@ export interface JobListItem {
   video_title: string;
   video_path?: string;
   thumbnail: string;
-  created_at: number | string | any;
-  expires_at: number | string | any;
+  created_at: number | string 
+  expires_at: number | string 
   shorts_count: number;
-  expires_in_hours: number | any;
+  expires_in_hours: number 
   isPremium?: boolean;
 }
 
