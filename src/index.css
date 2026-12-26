@@ -1,0 +1,571 @@
+@import "tailwindcss";
+
+
+/* =========================================================
+   THEME TOKENS
+   ========================================================= */
+
+@theme {
+
+  /* =======================================================
+     CORES DE ESTRUTURA
+     ======================================================= */
+
+  --color-bg: var(--theme-bg);
+  --color-surface: var(--theme-surface);
+  --color-surface2: var(--theme-surface2);
+  --color-border: var(--theme-border);
+
+  /*
+   * Texto principal
+   */
+  --color-ice: var(--theme-ice);
+
+  /*
+   * Texto secundário
+   */
+  --color-ice-dim: var(--theme-ice-dim);
+
+
+  /* =======================================================
+     ACCENT
+     ======================================================= */
+
+  --color-accent: var(--theme-accent);
+  --color-accent-text: var(--theme-accent-text);
+
+  /*
+   * Accent em fundos suaves.
+   */
+  --color-accent-soft: var(--theme-accent-soft);
+
+  /*
+   * Accent em bordas discretas.
+   */
+  --color-accent-border: var(--theme-accent-border);
+
+  /*
+   * Accent para hover.
+   */
+  --color-accent-hover: var(--theme-accent-hover);
+
+  /*
+   * Accent para glow/shadow.
+   */
+  --color-accent-glow: var(--theme-accent-glow);
+
+
+  /* =======================================================
+     CORES SEMÂNTICAS
+     ======================================================= */
+
+  --color-danger: #E5484D;
+  --color-success: #4CC38A;
+
+
+  /*
+   * GOLD
+   *
+   * Mantido como alias do accent para que componentes
+   * antigos que usam text-gold continuem acompanhando
+   * a identidade visual.
+   */
+  --color-gold: var(--theme-accent);
+
+
+  /* =======================================================
+     FONTES
+     ======================================================= */
+
+  --font-display: "Space Grotesk", sans-serif;
+  --font-sans: "Inter", sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
+}
+
+
+/* =========================================================
+   BLACK
+   ========================================================= */
+
+html[data-theme="dark"] {
+
+  --theme-bg: #0A0A0C;
+  --theme-surface: #131316;
+  --theme-surface2: #1B1B1F;
+  --theme-border: #2A2A2F;
+
+  /*
+   * Texto principal
+   */
+  --theme-ice: #F2F6F8;
+
+  /*
+   * Texto secundário
+   */
+  --theme-ice-dim: #9AA5AB;
+
+  /*
+   * Default:
+   * Black + Ice
+   */
+  --theme-accent: #DCEEF3;
+  --theme-accent-text: #0A0A0C;
+
+  --theme-accent-soft: rgba(220, 238, 243, 0.10);
+  --theme-accent-border: rgba(220, 238, 243, 0.35);
+  --theme-accent-hover: #C7E1E9;
+  --theme-accent-glow: rgba(220, 238, 243, 0.25);
+}
+
+
+/* =========================================================
+   WHITE
+   ========================================================= */
+
+html[data-theme="light"] {
+
+  --theme-bg: #F7F9FA;
+  --theme-surface: #FFFFFF;
+  --theme-surface2: #EEF2F4;
+  --theme-border: #D8E0E4;
+
+  /*
+   * Texto principal
+   */
+  --theme-ice: #0A0A0C;
+
+  /*
+   * Texto secundário
+   */
+  --theme-ice-dim: #5F686E;
+
+  /*
+   * Default:
+   * White + Black
+   */
+  --theme-accent: #0A0A0C;
+  --theme-accent-text: #FFFFFF;
+
+  --theme-accent-soft: rgba(10, 10, 12, 0.08);
+  --theme-accent-border: rgba(10, 10, 12, 0.25);
+  --theme-accent-hover: #222226;
+  --theme-accent-glow: rgba(10, 10, 12, 0.15);
+}
+
+
+/* =========================================================
+   ICE
+   ========================================================= */
+
+/*
+ * Ice é um tema independente.
+ *
+ * Não recebe os accents configuráveis.
+ */
+
+html[data-theme="ice"] {
+
+  --theme-bg: #EAF2F8;
+  --theme-surface: #FFFFFF;
+  --theme-surface2: #F4F9FC;
+  --theme-border: #D3E3EE;
+
+  --theme-ice: #12324A;
+  --theme-ice-dim: #668094;
+
+  --theme-accent: #DCEEF3;
+  --theme-accent-text: #12324A;
+
+  --theme-accent-soft: rgba(220, 238, 243, 0.55);
+  --theme-accent-border: rgba(18, 50, 74, 0.20);
+  --theme-accent-hover: #C8E5EE;
+  --theme-accent-glow: rgba(220, 238, 243, 0.40);
+}
+
+
+/* =========================================================
+   DEFAULT ACCENT
+   ========================================================= */
+
+
+/*
+ * BLACK + ICE
+ */
+
+html[data-theme="dark"][data-accent="default"] {
+
+  --theme-accent: #DCEEF3;
+  --theme-accent-text: #0A0A0C;
+
+  --theme-accent-soft: rgba(220, 238, 243, 0.10);
+  --theme-accent-border: rgba(220, 238, 243, 0.35);
+  --theme-accent-hover: #C7E1E9;
+  --theme-accent-glow: rgba(220, 238, 243, 0.25);
+}
+
+
+/*
+ * WHITE + BLACK
+ */
+
+html[data-theme="light"][data-accent="default"] {
+
+  --theme-accent: #0A0A0C;
+  --theme-accent-text: #FFFFFF;
+
+  --theme-accent-soft: rgba(10, 10, 12, 0.08);
+  --theme-accent-border: rgba(10, 10, 12, 0.25);
+  --theme-accent-hover: #222226;
+  --theme-accent-glow: rgba(10, 10, 12, 0.15);
+}
+
+
+/* =========================================================
+   ORANGE
+   ========================================================= */
+
+html[data-theme="dark"][data-accent="orange"],
+html[data-theme="light"][data-accent="orange"] {
+
+  --theme-accent: #F97316;
+  --theme-accent-text: #FFFFFF;
+
+  --theme-accent-soft: rgba(249, 115, 22, 0.12);
+  --theme-accent-border: rgba(249, 115, 22, 0.40);
+  --theme-accent-hover: #EA580C;
+  --theme-accent-glow: rgba(249, 115, 22, 0.30);
+}
+
+
+/* =========================================================
+   BLUE
+   ========================================================= */
+
+html[data-theme="dark"][data-accent="blue"],
+html[data-theme="light"][data-accent="blue"] {
+
+  --theme-accent: #3B82F6;
+  --theme-accent-text: #FFFFFF;
+
+  --theme-accent-soft: rgba(59, 130, 246, 0.12);
+  --theme-accent-border: rgba(59, 130, 246, 0.40);
+  --theme-accent-hover: #2563EB;
+  --theme-accent-glow: rgba(59, 130, 246, 0.30);
+}
+
+
+/* =========================================================
+   PINK
+   ========================================================= */
+
+html[data-theme="dark"][data-accent="pink"],
+html[data-theme="light"][data-accent="pink"] {
+
+  --theme-accent: #EC4899;
+  --theme-accent-text: #FFFFFF;
+
+  --theme-accent-soft: rgba(236, 72, 153, 0.12);
+  --theme-accent-border: rgba(236, 72, 153, 0.40);
+  --theme-accent-hover: #DB2777;
+  --theme-accent-glow: rgba(236, 72, 153, 0.30);
+}
+
+
+/* =========================================================
+   GREEN
+   ========================================================= */
+
+html[data-theme="dark"][data-accent="green"],
+html[data-theme="light"][data-accent="green"] {
+
+  --theme-accent: #22C55E;
+  --theme-accent-text: #08210F;
+
+  --theme-accent-soft: rgba(34, 197, 94, 0.12);
+  --theme-accent-border: rgba(34, 197, 94, 0.40);
+  --theme-accent-hover: #16A34A;
+  --theme-accent-glow: rgba(34, 197, 94, 0.30);
+}
+
+
+/* =========================================================
+   RED
+   ========================================================= */
+
+html[data-theme="dark"][data-accent="red"],
+html[data-theme="light"][data-accent="red"] {
+
+  --theme-accent: #EF4444;
+  --theme-accent-text: #FFFFFF;
+
+  --theme-accent-soft: rgba(239, 68, 68, 0.12);
+  --theme-accent-border: rgba(239, 68, 68, 0.40);
+  --theme-accent-hover: #DC2626;
+  --theme-accent-glow: rgba(239, 68, 68, 0.30);
+}
+
+
+/* =========================================================
+   BASE
+   ========================================================= */
+
+@layer base {
+
+  html {
+    scroll-behavior: smooth;
+
+    transition:
+      background-color 200ms ease,
+      color 200ms ease;
+  }
+
+  body {
+    @apply bg-bg text-ice font-sans;
+
+    transition:
+      background-color 200ms ease,
+      color 200ms ease;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-bg;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-border rounded;
+  }
+}
+
+
+/* =========================================================
+   FONTES
+   ========================================================= */
+
+.caacupe-one-regular {
+  font-family: "Caacupe One", sans-serif;
+  font-weight: 400;
+  font-style: normal;
+}
+
+.changa-one-regular-italic {
+  font-family: "Changa One", sans-serif;
+  font-weight: 400;
+  font-style: italic;
+}
+
+.lilita-one-regular {
+  font-family: "Lilita One", sans-serif;
+  font-weight: 400;
+  font-style: normal;
+}
+
+
+/* =========================================================
+   THEME COMPATIBILITY
+   ========================================================= */
+
+@layer utilities {
+
+  /*
+   * =======================================================
+   * ACCENT PRINCIPAL
+   * =======================================================
+   */
+
+  .bg-accent {
+    background-color: var(--theme-accent);
+  }
+
+  .text-accent {
+    color: var(--theme-accent);
+  }
+
+  .border-accent {
+    border-color: var(--theme-accent);
+  }
+
+  .text-accent-text {
+    color: var(--theme-accent-text);
+  }
+
+  .bg-accent-soft {
+    background-color: var(--theme-accent-soft);
+  }
+
+  .border-accent-border {
+    border-color: var(--theme-accent-border);
+  }
+
+  .bg-accent-hover {
+    background-color: var(--theme-accent-hover);
+  }
+
+
+  /*
+   * =======================================================
+   * HOVER
+   * =======================================================
+   */
+
+  .hover\:bg-accent:hover {
+    background-color: var(--theme-accent);
+  }
+
+  .hover\:bg-accent-hover:hover {
+    background-color: var(--theme-accent-hover);
+  }
+
+  .hover\:text-accent:hover {
+    color: var(--theme-accent);
+  }
+
+  .hover\:border-accent:hover {
+    border-color: var(--theme-accent);
+  }
+
+
+  /*
+   * =======================================================
+   * COMPATIBILIDADE COM bg-ice
+   * =======================================================
+   *
+   * O projeto antigo usa bg-ice como fundo de botões,
+   * controles e elementos de destaque.
+   *
+   * Agora esses elementos acompanham o accent.
+   */
+
+  .bg-ice {
+    background-color: var(--theme-accent);
+  }
+
+  .border-ice {
+    border-color: var(--theme-accent);
+  }
+
+
+  /*
+   * Hover antigo:
+   *
+   * hover:bg-ice
+   */
+
+  .hover\:bg-ice:hover {
+    background-color: var(--theme-accent);
+  }
+
+  .hover\:border-ice:hover {
+    border-color: var(--theme-accent);
+  }
+
+
+  /*
+   * =======================================================
+   * COR DO TEXTO DOS BOTÕES
+   * =======================================================
+   *
+   * Resolve especificamente:
+   *
+   * bg-ice text-black
+   *
+   * Quando bg-ice for accent, o texto automaticamente
+   * passa para a cor apropriada do accent.
+   *
+   * Ex:
+   *
+   * Red   → branco
+   * Blue  → branco
+   * Pink  → branco
+   * Green → verde muito escuro
+   * Black → branco
+   * Ice   → azul escuro
+   */
+
+  .bg-ice.text-black {
+    color: var(--theme-accent-text);
+  }
+
+  .bg-accent.text-black {
+    color: var(--theme-accent-text);
+  }
+
+
+  /*
+   * =======================================================
+   * GOLD
+   * =======================================================
+   *
+   * Componentes antigos que usam gold como destaque
+   * acompanham o accent.
+   */
+
+  .text-gold {
+    color: var(--theme-accent);
+  }
+
+  .bg-gold {
+    background-color: var(--theme-accent);
+  }
+
+  .border-gold {
+    border-color: var(--theme-accent);
+  }
+
+
+  /*
+   * =======================================================
+   * TRANSIÇÕES DE COR
+   * =======================================================
+   */
+
+  .theme-transition {
+    transition:
+      background-color 200ms ease,
+      color 200ms ease,
+      border-color 200ms ease,
+      box-shadow 200ms ease;
+  }
+
+
+  /*
+   * =======================================================
+   * SCAN PULSE
+   * =======================================================
+   */
+
+  @keyframes scan-pulse {
+
+    0%,
+    100% {
+      box-shadow:
+        0 0 0 1px var(--theme-accent);
+    }
+
+    50% {
+      box-shadow:
+        0 0 0 1px var(--theme-accent),
+        0 0 14px var(--theme-accent-glow);
+    }
+  }
+
+  .animate-scan-pulse {
+    animation: scan-pulse 1.6s ease-in-out infinite;
+  }
+
+
+  /*
+   * =======================================================
+   * SPIN
+   * =======================================================
+   */
+
+  @keyframes spin-slow {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
